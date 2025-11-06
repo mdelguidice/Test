@@ -157,3 +157,53 @@ function typeWriter(element, text, speed = 100) {
 // window.addEventListener('load', () => {
 //     typeWriter(heroTitle, originalText, 80);
 // });
+
+// Letter-by-letter color change on scroll
+function initScrollColorText() {
+    const scrollTextElements = document.querySelectorAll('[data-scroll-text="true"]');
+
+    scrollTextElements.forEach(element => {
+        const text = element.textContent;
+        element.textContent = '';
+
+        // Split text into letters and wrap each in a span
+        text.split('').forEach(char => {
+            const span = document.createElement('span');
+            span.className = 'letter';
+            span.textContent = char;
+            element.appendChild(span);
+        });
+
+        const letters = element.querySelectorAll('.letter');
+        const section = element.closest('section');
+
+        // Function to update letter colors based on scroll
+        function updateLetterColors() {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.clientHeight;
+            const scrollPosition = window.pageYOffset + window.innerHeight / 2;
+
+            // Calculate the progress through the section (0 to 1)
+            const sectionProgress = (scrollPosition - sectionTop) / sectionHeight;
+
+            // Calculate how many letters should be active
+            const activeLetterCount = Math.floor(sectionProgress * letters.length);
+
+            letters.forEach((letter, index) => {
+                if (index < activeLetterCount) {
+                    letter.classList.add('active');
+                } else {
+                    letter.classList.remove('active');
+                }
+            });
+        }
+
+        // Update on scroll
+        window.addEventListener('scroll', updateLetterColors);
+        // Initial update
+        updateLetterColors();
+    });
+}
+
+// Initialize scroll color text effect when DOM is ready
+document.addEventListener('DOMContentLoaded', initScrollColorText);
